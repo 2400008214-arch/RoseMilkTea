@@ -1,0 +1,164 @@
+﻿
+@model List<Trasua._1.Models.CartItem>
+
+@{
+    ViewBag.Title = "Xác nhận đơn hàng - Rose";
+    Layout = null;
+
+    decimal total = Model.Sum(x => x.Total);
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <style>
+        body {
+            background: #fff9f7;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar-rose {
+            background: #d66b91;
+            padding: 16px 0;
+        }
+
+        .brand {
+            color: white;
+            font-size: 30px;
+            font-weight: bold;
+            text-decoration: none;
+            letter-spacing: 3px;
+        }
+
+        .checkout-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+        }
+
+        .price {
+            color: #d66b91;
+            font-weight: bold;
+        }
+
+        .btn-rose {
+            background: #d66b91;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+        }
+
+            .btn-rose:hover {
+                background: #bd5279;
+                color: white;
+            }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar-rose">
+        <div class="container">
+            <a href="/Products/Index" class="brand">rose</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="checkout-box">
+
+            <h2 class="mb-4" style="color:#bd5279">
+                XÁC NHẬN ĐƠN HÀNG
+            </h2>
+
+            <p>
+                Khách hàng:
+                <strong>@Session["FullName"]</strong>
+            </p>
+
+            <hr />
+
+            <h5 class="mb-3">Sản phẩm đã chọn</h5>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Đơn giá</th>
+                            <th>Số lượng</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.ProductName</td>
+
+                                <td>
+                                    @String.Format("{0:N0} đ", item.Price)
+                                </td>
+
+                                <td>@item.Quantity</td>
+
+                                <td class="price">
+                                    @String.Format("{0:N0} đ", item.Total)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <hr />
+
+            <div class="text-end">
+                <h4>
+                    Tổng thanh toán:
+                    <span class="price">
+                        @String.Format("{0:N0} đ", total)
+                    </span>
+                </h4>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+
+                <a href="/Cart/Index"
+                   class="btn btn-outline-secondary">
+                    Quay lại giỏ hàng
+                </a>
+
+                @using (Html.BeginForm(
+                    "Checkout", "Orders", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn btn-rose"
+                            onclick="return confirm('Bạn xác nhận đặt hàng?')">
+                        XÁC NHẬN ĐẶT HÀNG
+                    </button>
+                }
+
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="text-center text-muted py-4">
+        © 2026 Rose Milk Tea
+    </footer>
+
+</body>
+</html>

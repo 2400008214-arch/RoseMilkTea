@@ -1,0 +1,211 @@
+﻿
+@model List<Trasua._1.Models.CartItem>
+
+@{
+    ViewBag.Title = "Giỏ hàng - Rose";
+    Layout = null;
+
+    decimal total = Model.Sum(x => x.Total);
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <style>
+        body {
+            background: #fff9f7;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar-rose {
+            background: #d66b91;
+            padding: 16px 0;
+        }
+
+        .brand {
+            color: white;
+            font-size: 30px;
+            font-weight: bold;
+            text-decoration: none;
+            letter-spacing: 3px;
+        }
+
+        .cart-box {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            margin-top: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+        }
+
+        .product-img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            background: #fff5f7;
+            border-radius: 10px;
+        }
+
+        .btn-rose {
+            background: #d66b91;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 18px;
+        }
+
+            .btn-rose:hover {
+                background: #bd5279;
+                color: white;
+            }
+
+        .price {
+            color: #d66b91;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar-rose">
+        <div class="container d-flex justify-content-between">
+            <a href="/Products/Index" class="brand">rose</a>
+            <a href="/Products/Index" class="text-white">
+                Tiếp tục mua hàng
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="cart-box">
+
+            <h2 class="mb-4" style="color:#bd5279">
+                GIỎ HÀNG CỦA BẠN
+            </h2>
+
+            @if (Model.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <h5>Giỏ hàng đang trống!</h5>
+                    <a href="/Products/Index" class="btn btn-rose mt-3">
+                        Khám phá menu
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Đơn giá</th>
+                                <th>Số lượng</th>
+                                <th>Thành tiền</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="@Url.Content(
+                                                "~/Content/Images/" + item.ImageUrl)"
+                                                 class="product-img" />
+                                            <strong>@item.ProductName</strong>
+                                        </div>
+                                    </td>
+
+                                    <td class="price">
+                                        @String.Format("{0:N0} đ", item.Price)
+                                    </td>
+
+                                    <td>
+                                        @using (Html.BeginForm(
+                                            "Update", "Cart", FormMethod.Post))
+                                        {
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@item.ProductId" />
+
+                                            <input type="number"
+                                                   name="quantity"
+                                                   value="@item.Quantity"
+                                                   min="1"
+                                                   max="99"
+                                                   class="form-control"
+                                                   style="width:80px"
+                                                   onchange="this.form.submit()" />
+                                        }
+                                    </td>
+
+                                    <td class="price">
+                                        @String.Format("{0:N0} đ", item.Total)
+                                    </td>
+
+                                    <td>
+                                        @using (Html.BeginForm(
+                                            "Remove", "Cart", FormMethod.Post))
+                                        {
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@item.ProductId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Xóa
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-end mt-4">
+                    <h4>
+                        Tổng tiền:
+                        <span class="price">
+                            @String.Format("{0:N0} đ", total)
+                        </span>
+                    </h4>
+
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        @using (Html.BeginForm(
+                            "Clear", "Cart", FormMethod.Post))
+                        {
+                            <button type="submit"
+                                    class="btn btn-outline-danger">
+                                Xóa giỏ hàng
+                            </button>
+                        }
+
+                    <a href="@Url.Action("Checkout", "Orders")"
+                       class="btn btn-rose">
+                        Tiến hành đặt hàng
+                    </a>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <footer class="text-center text-muted py-4">
+        © 2026 Rose Milk Tea
+    </footer>
+
+</body>
+</html>
